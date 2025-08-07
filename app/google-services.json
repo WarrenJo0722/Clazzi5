@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "90564941061",
+    "project_id": "clazzi5",
+    "storage_bucket": "clazzi5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:90564941061:android:015d0b062a6f901e5b936c",
+        "android_client_info": {
+          "package_name": "com.example.clazzi5"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEd-0sWtHVpj-iuuQ3bdNpM_fVlqSyVlk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

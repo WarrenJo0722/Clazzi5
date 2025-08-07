@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.gms.google-services") // 파이어베이스 사용하기 위해
 }
 
 android {
@@ -42,6 +43,7 @@ android {
 dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2") // 컴포즈 뷰모델 라이브러리
+    implementation("com.google.firebase:firebase-firestore-ktx:24.10.0") // 파이어베이스 Firestore 데이타베이스 라이브러리
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

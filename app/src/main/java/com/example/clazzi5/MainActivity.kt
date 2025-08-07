@@ -1,9 +1,22 @@
 package com.example.clazzi5
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -19,12 +32,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            var name = remember { mutableStateOf("김한수") }
             Clazzi5Theme {
                 val navController = rememberNavController()
                 val voteListViewModel = viewModel<VoteListViewModel>()
                 NavHost(
                     navController = navController,
                     startDestination = "voteList"
+//                    startDestination = "createVote"
                 ) {
                     composable("voteList") {
                         VoteListScreen(
@@ -41,19 +56,27 @@ class MainActivity : ComponentActivity() {
                         if (vote != null) {
                             VoteScreen(
                                 vote = vote,
-                                navController = navController
+                                navController = navController,
+                                viewModel = voteListViewModel
                             )
                         } else {
-                            // 에러 처리: 투표를 찾을 수 없을 경우
-                            // 예시로 간단히 빈 화면을 보여주거나, 실제 앱에서는 에러 메시지 표시 가능
+                            // 에러처리: 특정 ID의 투표가 없을 때의
+                            val context = LocalContext.current
+                            Toast.makeText(context, "해당 투표가 존재하지 않습니다.", Toast.LENGTH_SHORT).show()
                         }
                     }
-                    composable("createVote") {
+                    /*composable("createVote") {
                         CreateVoteScreen(
                             onVoteCreate = { vote ->
+                                navController.popBackStack() // 뒤로가기
                                 voteListViewModel.addVote(vote)
-                                navController.popBackStack()
                             }
+                        )
+                    }*/
+                    composable("createVote") {
+                        CreateVoteScreen(
+                            navController = navController,
+                            viewModel = voteListViewModel,
                         )
                     }
                 }
