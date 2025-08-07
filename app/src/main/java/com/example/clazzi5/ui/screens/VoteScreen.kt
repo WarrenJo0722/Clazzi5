@@ -116,7 +116,7 @@ fun VoteScreen(
                     ),
                     modifier = Modifier.width(200.dp)
                 ) {
-                    Text(vote.voteOptions[index].optionText)
+                    Text(option.optionText)
                 }
             }
 

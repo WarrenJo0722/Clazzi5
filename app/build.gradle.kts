@@ -41,6 +41,7 @@ android {
 
 dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2") // 컴포즈 뷰모델 라이브러리
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
