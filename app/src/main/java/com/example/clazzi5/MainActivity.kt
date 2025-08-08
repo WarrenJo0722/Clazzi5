@@ -21,26 +21,39 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.clazzi5.ui.screens.AuthScreen
 import com.example.clazzi5.ui.screens.CreateVoteScreen
+import com.example.clazzi5.ui.screens.MyPageScreen
 import com.example.clazzi5.ui.screens.VoteListScreen
 import com.example.clazzi5.ui.screens.VoteScreen
 import com.example.clazzi5.ui.theme.Clazzi5Theme
 import com.example.clazzi5.viewmodel.VoteListViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var name = remember { mutableStateOf("김한수") }
             Clazzi5Theme {
                 val navController = rememberNavController()
                 val voteListViewModel = viewModel<VoteListViewModel>()
+                val isLoggedIn = FirebaseAuth.getInstance().currentUser != null
                 NavHost(
                     navController = navController,
-                    startDestination = "voteList"
-//                    startDestination = "createVote"
+                    startDestination = if (isLoggedIn) "voteList" else "auth"
                 ) {
+                    composable("auth") {
+                        AuthScreen(
+                            navController = navController
+                        )
+                    }
+                    composable("myPage") {
+                        MyPageScreen(
+                            navController = navController
+                        )
+                    }
                     composable("voteList") {
                         VoteListScreen(
                             navController = navController,
@@ -84,3 +97,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+

@@ -31,9 +31,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.clazzi5.viewmodel.VoteListViewModel
 import com.example.clazzi5.model.Vote
 import com.example.clazzi5.model.VoteOption
+import com.example.clazzi5.viewmodel.VoteListViewModel
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,3 +128,8 @@ fun CreateVoteScreen(
         }
     }
 }
+
+
+
+
+

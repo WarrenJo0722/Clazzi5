@@ -40,8 +40,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.clazzi5.viewmodel.VoteListViewModel
 import com.example.clazzi5.model.Vote
+import com.example.clazzi5.viewmodel.VoteListViewModel
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -132,7 +133,10 @@ fun VoteScreen(
                 onClick = {
                     if (!hasVoted) {
                         coroutineScope.launch {
-                            val voterId = UUID.randomUUID().toString() // 투표자 UserId
+                            val user = FirebaseAuth.getInstance().currentUser
+                            val uid = user?.uid ?: "0"
+
+                            val voterId = uid // 투표자 UserId
                             val selectedOption = vote.voteOptions[selectOptionIndex] // 투표 항목 중 하나 : VoteOption
 
                             // 새로운 투표자를 포함한 업데이트된 투표 옵션 생성
@@ -165,3 +169,14 @@ fun VoteScreen(
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
