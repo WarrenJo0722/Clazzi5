@@ -21,6 +21,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,9 +44,13 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.clazzi5.model.Vote
 import com.example.clazzi5.viewmodel.VoteListViewModel
+import com.example.clazzi5.viewmodel.VoteViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import java.util.UUID
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.rememberAsyncImagePainter
+import kotlin.collections.get
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,7 +109,10 @@ fun VoteScreen(
             )
             Spacer(Modifier.height(20.dp))
             Image(
-                painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+                painter = if (vote.imageUrl != null)
+                    rememberAsyncImagePainter(vote.imageUrl)
+                else
+                    painterResource(id = android.R.drawable.ic_menu_gallery),
                 contentDescription = "투표 사진",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

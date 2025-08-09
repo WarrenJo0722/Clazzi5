@@ -1,16 +1,21 @@
 package com.example.clazzi5.viewmodel
 
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.clazzi5.model.Vote
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.firestore
+import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import java.util.UUID
 
 class VoteListViewModel : ViewModel() {
     val db = Firebase.firestore
@@ -21,6 +26,7 @@ class VoteListViewModel : ViewModel() {
     init {
         // 뷰모델 초기화 시 실시간 리스너 설정
         db.collection("votes")
+            .orderBy("createAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.e("Firestore", "Error getting votes", error)
@@ -77,13 +83,25 @@ class VoteListViewModel : ViewModel() {
         }
     }
 
-    fun addVote(vote: Vote) {
+    fun addVote(vote: Vote, context: Context, imageUri: Uri) {
         viewModelScope.launch {
             try {
+                val storageRef = FirebaseStorage.getInstance().reference
+                val imageRef = storageRef.child("images/${UUID.randomUUID()}.jpg")
+
+                // 이미지 업로드
+                val inputStream = context.contentResolver.openInputStream(imageUri)
+                val uploadTask = inputStream?.let { imageRef.putStream(it).await() }
+
+                // 다운로드 URL 가져오기
+                val downloadUrl = imageRef.downloadUrl.await().toString()
+
+                // Firestore에 업로드할 데이터 구성
                 val voteMap = hashMapOf(
                     "id" to vote.id,
                     "title" to vote.title,
-                    "createAt" to FieldValue.serverTimestamp(), // 🔥 서버 타임 설정
+                    "imageUrl" to downloadUrl, // ✅ 이미지 URL 추가
+                    "createAt" to FieldValue.serverTimestamp(),
                     "voteOptions" to vote.voteOptions.map {
                         hashMapOf(
                             "id" to it.id,
@@ -92,12 +110,16 @@ class VoteListViewModel : ViewModel() {
                     }
                 )
 
+                // Firestore에 저장
                 db.collection("votes")
                     .document(vote.id)
-                    .set(voteMap) // ✅ Map으로 저장
+                    .set(voteMap)
                     .await()
+
+                Log.d("Firestore", "Vote 저장 완료")
+
             } catch (e: Exception) {
-                Log.e("Firestore", "Error adding vote", e)
+                Log.e("Firebase", "에러 발생", e)
             }
         }
     }
