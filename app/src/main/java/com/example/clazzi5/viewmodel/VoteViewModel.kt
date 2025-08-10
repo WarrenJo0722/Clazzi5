@@ -1,5 +1,6 @@
 package com.example.clazzi5.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -12,44 +13,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class VoteViewModel : ViewModel() {
-    private val _vote = MutableStateFlow<Vote>(
-        Vote(
-            id = "",
-            title = "",
-            createAt = null,
-            voteOptions = emptyList()
-        )
-    )
-    val vote: StateFlow<Vote> = _vote
+    private val _vote = MutableStateFlow<Vote?>(null)
+    val vote: StateFlow<Vote?> = _vote
 
-    private val db = Firebase.firestore
-
-    fun setVote(vote: Vote) {
-        _vote.value = vote
-    }
-
-    fun updateVoteOption(optionId: String, userId: String) {
-        val currentVote = _vote.value
-
-        val updatedOptions = currentVote.voteOptions.map { option ->
-            if (option.id == optionId && !option.voters.contains(userId)) {
-                option.copy(voters = option.voters + userId)
-            } else option
-        }
-
-        val updatedVote = currentVote.copy(voteOptions = updatedOptions)
-        _vote.value = updatedVote
-
+    /*fun loadVote(voteId: String, voteListViewModel: VoteListViewModel) {
         viewModelScope.launch {
-            db.collection("votes")
-                .document(updatedVote.id)
-                .set(updatedVote)
-                /*.addOnSuccessListener {
-                    // 성공 처리 필요하면 여기에
-                }
-                .addOnFailureListener { e ->
-                    // 실패 처리 필요하면 여기에
-                }*/
+            _vote.value = voteListViewModel.getVoteById(voteId)
         }
+    }*/
+
+    fun loadVote(voteId: String) {
+        // Firestore 실시간 리스너 설정
+        Firebase.firestore.collection("votes").document(voteId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.e("Firestore", "Error getting vote", error)
+                    return@addSnapshotListener
+                }
+                if (snapshot != null) {
+                    _vote.value = snapshot.toObject(Vote::class.java)
+                }
+            }
     }
 }
