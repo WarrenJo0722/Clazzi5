@@ -1,6 +1,11 @@
 package com.example.clazzi5.ui.screens
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.net.Uri
+import android.widget.DatePicker
+import android.widget.TimePicker
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -43,6 +49,10 @@ import com.example.clazzi5.model.VoteOption
 import com.example.clazzi5.ui.components.CameraPickerWithPermission
 import com.example.clazzi5.ui.components.ImagePickerWithPermission
 import com.example.clazzi5.viewmodel.VoteListViewModel
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +70,8 @@ fun CreateVoteScreen(
     var showImagePicker by remember { mutableStateOf(false) }
     var showCameraPicker by remember { mutableStateOf(false) }
     var imageUri by remember { mutableStateOf<Uri?>(null) }
+
+    var deadlineDate by remember { mutableStateOf<Date?>(null) }
 
     Scaffold(
         topBar = {
@@ -171,9 +183,24 @@ fun CreateVoteScreen(
             ) {
                 Text("항목 추가")
             }
+            Spacer(modifier = Modifier.height(40.dp))
 
+            // 투표 마감기한 지정
+            DeadlineDateTimePicker(
+                deadline = deadlineDate,
+                onDeadlineChange = { newDate ->
+                    deadlineDate = newDate
+                }
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
             Button(
                 onClick = {
+                    if (imageUri == null) return@Button else Toast.makeText(
+                        navController.context,
+                        "사진을 선택해주세요.",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     val newVote = Vote(
                         id = UUID.randomUUID().toString(),
                         title = title,
@@ -181,7 +208,8 @@ fun CreateVoteScreen(
                             .filter { it.isNotBlank() }
                             .map {
                                 VoteOption(id = UUID.randomUUID().toString(), optionText = it)
-                            }
+                            },
+                        deadline = deadlineDate
                     )
 
                     viewModel.addVote(newVote, navController.context, imageUri!!)
@@ -197,7 +225,62 @@ fun CreateVoteScreen(
     }
 }
 
+@Composable
+fun DeadlineDateTimePicker(
+    deadline: Date?,
+    onDeadlineChange: (Date) -> Unit
+) {
+    val context = LocalContext.current
+    val calendar = Calendar.getInstance()
 
+    // 초기값이 있으면 calendar에 세팅
+    deadline?.let { calendar.time = it }
+
+    val datePickerDialog = remember {
+        DatePickerDialog(
+            context,
+            { _: DatePicker, year: Int, month: Int, dayOfMonth: Int ->
+                calendar.set(Calendar.YEAR, year)
+                calendar.set(Calendar.MONTH, month)
+                calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
+
+                TimePickerDialog(
+                    context,
+                    { _: TimePicker, hourOfDay: Int, minute: Int ->
+                        calendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
+                        calendar.set(Calendar.MINUTE, minute)
+                        calendar.set(Calendar.SECOND, 0)
+                        calendar.set(Calendar.MILLISECOND, 0)
+
+                        onDeadlineChange(calendar.time)
+                    },
+                    calendar.get(Calendar.HOUR_OF_DAY),
+                    calendar.get(Calendar.MINUTE),
+                    true
+                ).show()
+            },
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+        )
+    }
+
+    // 화면에 보여줄 문자열 (포맷팅)
+    val displayText = deadline?.let {
+        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(it)
+    } ?: ""
+
+    OutlinedTextField(
+        value = displayText,
+        onValueChange = { /* 입력 막기 */ },
+        label = { Text("투표 마감기한") },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { datePickerDialog.show() },
+        enabled = false,
+        readOnly = true
+    )
+}
 
 
 

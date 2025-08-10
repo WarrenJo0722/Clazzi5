@@ -107,7 +107,8 @@ class VoteListViewModel : ViewModel() {
                             "id" to it.id,
                             "optionText" to it.optionText
                         )
-                    }
+                    },
+                    "deadline" to vote.deadline,
                 )
 
                 // Firestore에 저장
