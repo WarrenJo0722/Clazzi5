@@ -1,6 +1,8 @@
 package com.example.clazzi5.ui.screens
 
 import android.R
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -69,6 +74,8 @@ fun VoteScreen(
     navController: NavController,
     voteListViewModel: VoteListViewModel
 ) {
+    val context = LocalContext.current
+
     // Composable 내에서 ViewModel 생성
     val voteViewModel: VoteViewModel = viewModel()
 
@@ -120,6 +127,24 @@ fun VoteScreen(
                         }
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로가기")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        if (vote != null) {
+                            val voteUrl = "https://clazzi5.web.app/vote/${vote.id}"
+                            val sendIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_TEXT, voteUrl)
+                                type = "text/plain"
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "투표 공유"))
+                        } else {
+                            // vote가 null일 때 처리 (예: 토스트 메시지)
+                            Toast.makeText(context, "투표 정보를 불러올 수 없습니다.", Toast.LENGTH_SHORT).show()
+                        }
+                    }) {
+                        Icon(Icons.Default.Share, contentDescription = "투표 공유")
                     }
                 }
             )

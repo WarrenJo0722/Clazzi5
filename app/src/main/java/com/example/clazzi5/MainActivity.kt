@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import com.example.clazzi5.ui.screens.AuthScreen
 import com.example.clazzi5.ui.screens.CreateVoteScreen
 import com.example.clazzi5.ui.screens.MyPageScreen
@@ -51,7 +52,13 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }
-                    composable("vote/{voteId}") { backStackEntry ->
+                    composable(
+                        "vote/{voteId}",
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "clazzi5://vote/{voteId}" },
+                            navDeepLink { uriPattern = "https://clazzi5.web.app/vote/{voteId}" }
+                        )
+                    ) { backStackEntry ->
                         val voteId = backStackEntry.arguments?.getString("voteId") ?: "0"
 //                        val vote = voteListViewModel.getVoteById(voteId)
                         VoteScreen(
