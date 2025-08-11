@@ -196,11 +196,10 @@ fun CreateVoteScreen(
             Spacer(modifier = Modifier.height(40.dp))
             Button(
                 onClick = {
-                    if (imageUri == null) return@Button else Toast.makeText(
-                        navController.context,
-                        "사진을 선택해주세요.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    if (imageUri == null) {
+                        Toast.makeText(navController.context, "이미지를 선택해주세요.", Toast.LENGTH_SHORT).show()
+                        return@Button
+                    }
                     val newVote = Vote(
                         id = UUID.randomUUID().toString(),
                         title = title,

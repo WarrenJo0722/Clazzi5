@@ -61,6 +61,9 @@ import com.example.clazzi5.viewmodel.VoteListViewModel
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import coil.compose.rememberAsyncImagePainter
+import com.example.clazzi5.repository.RestApiVoteRepository
+import com.example.clazzi5.repository.network.ApiClient
+import com.example.clazzi5.util.FirebaseStorageHelper
 import com.example.clazzi5.util.formatDate
 import com.example.clazzi5.viewmodel.VoteViewModel
 import java.time.LocalDateTime
@@ -72,12 +75,13 @@ import kotlin.compareTo
 fun VoteScreen(
     voteId: String,
     navController: NavController,
+    voteViewModel: VoteViewModel,
     voteListViewModel: VoteListViewModel
 ) {
     val context = LocalContext.current
 
     // Composable 내에서 ViewModel 생성
-    val voteViewModel: VoteViewModel = viewModel()
+//    val voteViewModel: VoteViewModel = viewModel()
 
     // 초기 데이터 로드
     LaunchedEffect(voteId) {
